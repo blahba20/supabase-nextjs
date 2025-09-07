@@ -9,6 +9,7 @@ export default async function DashboardPage() {
   const { data } = await supabase.auth.getUser();
 
   if (!data?.user) redirect("/login");
+  
 
   return (
     <>

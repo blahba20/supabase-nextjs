@@ -1,5 +1,4 @@
 "use client";
-"useCache";
 
 import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -130,17 +129,21 @@ const ClassesDashboard = () => {
           date: new Date().toISOString().split("T")[0], // current date
           classId: uuidv4(),
           instructorId: user.id, // FK to auth.users
-        },
-        { returning: "representation" }
-      );
+        }
+      ).select();
 
       if (error) {
         console.error(error);
         toast.error(error.message || "Failed to create class.");
       } else {
         toast.success("Class created successfully!", { duration: 3000 });
-        const classRecord = data[0];
-        router.replace(`/dashboard/subjects/${classRecord.id}/details`);
+        if (data && data.length > 0) {
+          const classRecord = data[0];
+          router.replace(`/dashboard/subjects/${classRecord.id}/details`);
+        } else {
+          // Fallback to dashboard if no data returned
+          router.replace(`/dashboard`);
+        }
       }
     } catch (err) {
       console.error(err);

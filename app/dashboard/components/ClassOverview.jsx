@@ -70,8 +70,8 @@ const ClassOverview = () => {
     const { data, error } = await supabase
       .from("class_information")
       .select("*")
-      .eq("instructor_id", instructorId) // 🔹 updated FK column
-      .order("createdAt", { ascending: false });
+      .eq("instructorId", instructorId) // 🔹 updated FK column
+      .order("createdat", { ascending: false });
 
     if (error) throw new Error("Failed to load classes.");
     return data;
@@ -96,7 +96,7 @@ const ClassOverview = () => {
         .from("class_information")
         .delete()
         .eq("id", classId)
-        .eq("instructor_id", user.id);
+        .eq("instructorId", user.id);
 
       if (error) throw error;
 
