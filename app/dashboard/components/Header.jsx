@@ -37,9 +37,12 @@ const Header = ({ user, role }) => {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <img
-              src={user.user_metadata?.avatar_url || "/default-avatar.png"}
-              height={30}
-              width={30}
+              src={
+                user.user_metadata?.avatar_url ||
+                "/avatar-default-icon.png"
+              }
+              height={40}
+              width={40}
               alt="Profile Image"
               className="rounded-full cursor-pointer"
             />

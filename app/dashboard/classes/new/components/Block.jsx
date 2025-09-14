@@ -15,11 +15,11 @@ const Block = ({ setBlock }) => {
           <SelectValue placeholder="Select Block" />
         </SelectTrigger>
         <SelectContent className="bg-white shadow-sm border border-gray-300">
-          <SelectItem value="BSIT - A">BSIT - A</SelectItem>
-          <SelectItem value="BSIT - B">BSIT - B</SelectItem>
-          <SelectItem value="BSIT - C">BSIT - C</SelectItem>
-          <SelectItem value="BSIT - D">BSIT - D</SelectItem>
-          <SelectItem value="BSIT - E">BSIT - E</SelectItem>
+          <SelectItem value="A">A</SelectItem>
+          <SelectItem value="B">B</SelectItem>
+          <SelectItem value="C">C</SelectItem>
+          <SelectItem value="D">D</SelectItem>
+          <SelectItem value="E">E</SelectItem>
         </SelectContent>
       </Select>
     </>

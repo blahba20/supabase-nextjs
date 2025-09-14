@@ -29,9 +29,8 @@ const AssessmentDetailsForm = ({ assessment, setAssessment }) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Quiz">Quiz</SelectItem>
-              <SelectItem value="Midterm">Midterm</SelectItem>
-              <SelectItem value="Final">Final</SelectItem>
-              <SelectItem value="Assignment">Assignment</SelectItem>
+              <SelectItem value="Midterm">Midterm Exam</SelectItem>
+              <SelectItem value="Final">Final Exam</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -73,27 +72,6 @@ const AssessmentDetailsForm = ({ assessment, setAssessment }) => {
             disabled
             className="bg-gray-100 border border-gray-300 cursor-not-allowed"
           />
-        </div>
-        <div>
-          <Label className="text-sm font-medium text-gray-500 mb-2">Semester:</Label>
-          <Select
-            value={assessment.semester_type || ""}
-            onValueChange={(value) =>
-              setAssessment({ ...assessment, semester_type: value })
-            }
-          >
-            <SelectTrigger className="bg-white border border-gray-300">
-              <SelectValue placeholder="Select semester" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1st Semester">1st Semester</SelectItem>
-              <SelectItem value="2nd Semester">2nd Semester</SelectItem>
-              <SelectItem value="Summer">Summer</SelectItem>
-              <SelectItem value="First Semester">First Semester</SelectItem>
-              <SelectItem value="Second Semester">Second Semester</SelectItem>
-              <SelectItem value="Midyear">Midyear</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
         <div>
           <Label className="text-sm font-medium text-gray-500 mb-2">

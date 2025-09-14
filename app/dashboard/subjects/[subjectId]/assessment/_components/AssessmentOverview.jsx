@@ -159,15 +159,7 @@ const AssessmentOverview = ({ subjectId }) => {
                           color="white"
                           speed="3s"
                         >
-                          {item.semester_type}
-                        </StarBorder>
-                        <StarBorder
-                          as="button"
-                          className="custom-class"
-                          color="white"
-                          speed="3s"
-                        >
-                          {item.exam_type}
+                          {item.semester_type ? `${item.semester_type} - ${item.exam_type}` : item.exam_type}
                         </StarBorder>
                       </CardTitle>
                       <CardAction className="rounded-full outline-[3px] outline-white -outline-offset-[3px]">

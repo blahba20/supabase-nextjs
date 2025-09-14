@@ -227,7 +227,6 @@ const AssessmentEditable = ({ assessmentId }) => {
           duration_hours: parseInt(assessment.duration_hours) || 0,
           duration_minutes: parseInt(assessment.duration_minutes) || 0,
           total_points: parseInt(assessment.total_points) || 0,
-          semester_type: assessment.semester_type || "",
           publish_date: assessment.publish_date || null,
           published_time: assessment.published_time || null,
           course_components: assessment.course_components || "",
@@ -412,8 +411,8 @@ const AssessmentEditable = ({ assessmentId }) => {
       console.error(error);
     } else {
       toast.success("Assessment published successfully");
-      // Refresh the page to show the published view
-      router.refresh();
+      // Force a hard refresh to show the published view
+      window.location.reload();
     }
   };
 

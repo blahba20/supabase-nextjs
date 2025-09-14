@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 const FormativeAssessment = ({
   setExamType,
   setAssessmentType,
-  setSemester,
+  setSemesterType,
   minutes,
   setMinutes,
   hours,
@@ -22,63 +22,49 @@ const FormativeAssessment = ({
     <>
       <div className="mt-4">
         <div className="flex items-end gap-4 mb-4">
-          <Select onValueChange={setSemester}>
+          <Select onValueChange={setSemesterType}>
             <SelectTrigger className="w-full bg-[#f5f5f5] border border-gray-300 cursor-pointer">
               <SelectValue placeholder="Select Semester Type" />
             </SelectTrigger>
-            <SelectContent className="bg-white border shadow-sm border-gray-300">
-              <SelectItem value="First Semester">First Semester</SelectItem>
-              <SelectItem value="Second Semester">Second Semester</SelectItem>
+            <SelectContent className="bg-white shadow-sm border border-gray-300">
+              <SelectItem value="Midterm">Midterm</SelectItem>
+              <SelectItem value="Finals">Finals</SelectItem>
             </SelectContent>
           </Select>
-           <div className="h-8 w-1 bg-[#dedede]"></div>
+          <div className="h-8 w-1 bg-[#dedede]"></div>
           <Select onValueChange={setExamType}>
             <SelectTrigger className="w-full bg-[#f5f5f5] border border-gray-300 cursor-pointer">
-              <SelectValue placeholder="Select Exam Type" />
+              <SelectValue placeholder="Select Assessment Type" />
             </SelectTrigger>
             <SelectContent className="bg-white shadoww-sm border border-gray-300">
-              <SelectItem value="Midterm">Midterm</SelectItem>
-              <SelectItem value="Final">Final</SelectItem>
+              <SelectItem value="Midterm">Midterm Exam</SelectItem>
+              <SelectItem value="Final">Final Exam</SelectItem>
+              <SelectItem value="Quiz">Quiz</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="h-8 w-1 bg-[#dedede]"></div>
+          <Select onValueChange={setAssessmentType}>
+            <SelectTrigger className="w-full bg-[#f5f5f5] border border-gray-300 cursor-pointer">
+              <SelectValue placeholder="Select Course Components" />
+            </SelectTrigger>
+            <SelectContent className="bg-white border border-gray-300 shadow-sm space-y-1">
+              {/* Chapters Group */}
+              <div className="px-2 py-1 text-xs uppercase font-bold text-muted-foreground">
+                Chapters
+              </div>
+              <SelectItem value="Chapter 1">Chapter 1</SelectItem>
+              <SelectItem value="Chapter 2">Chapter 2</SelectItem>
+              <SelectItem value="Chapter 3">Chapter 3</SelectItem>
+              <SelectItem value="Chapter 4">Chapter 4</SelectItem>
+              <SelectItem value="Chapter 5">Chapter 5</SelectItem>
+              <SelectItem value="Chapter 6">Chapter 6</SelectItem>
+              <SelectItem value="Chapter 7">Chapter 7</SelectItem>
+              <SelectItem value="Chapter 8">Chapter 8</SelectItem>
+              <SelectItem value="Chapter 9">Chapter 9</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <Select onValueChange={setAssessmentType}>
-          <SelectTrigger className="w-full bg-[#f5f5f5] border border-gray-300 cursor-pointer">
-            <SelectValue placeholder="Select Course Components" />
-          </SelectTrigger>
-          <SelectContent className="bg-white border border-gray-300 shadow-sm space-y-1">
-            {/* Chapters Group */}
-            <div className="px-2 py-1 text-xs uppercase font-bold text-muted-foreground">
-              Chapters
-            </div>
-            <SelectItem value="Chapter 1">Chapter 1</SelectItem>
-            <SelectItem value="Chapter 2">Chapter 2</SelectItem>
-            <SelectItem value="Chapter 3">Chapter 3</SelectItem>
-            <SelectItem value="Chapter 4">Chapter 4</SelectItem>
-            <SelectItem value="Chapter 5">Chapter 5</SelectItem>
-            <SelectItem value="Chapter 6">Chapter 6</SelectItem>
-            <SelectItem value="Chapter 7">Chapter 7</SelectItem>
-            <SelectItem value="Chapter 8">Chapter 8</SelectItem>
-            <SelectItem value="Chapter 9">Chapter 9</SelectItem>
-            <Separator className="my-1.5" />
-            {/* Activities Group */}
-            <div className="px-2 py-1 text-xs uppercase font-bold text-muted-foreground">
-              Activities
-            </div>
-            <SelectItem value="Activity 1">Activity 1</SelectItem>
-            <SelectItem value="Activity 2">Activity 2</SelectItem>
-            <SelectItem value="Activity 3">Activity 3</SelectItem>
-            <SelectItem value="Activity 4">Activity 4</SelectItem>
-            <SelectItem value="Activity 5">Activity 5</SelectItem>
-            <Separator className="my-1.5" />
-            {/* Others */}
-            <div className="px-2 py-1 text-xs uppercase font-bold text-muted-foreground">
-              Others
-            </div>
-            <SelectItem value="Assignment">Assignment</SelectItem>
-            <SelectItem value="Exam">Exam</SelectItem>
-          </SelectContent>
-        </Select>
+
         {/* Set TImer */}
         <div>
           <div className="py-2 w-full bg-[#e6eef8] uppercase tracking-tight text-[#27568b] font-bold text-lg rounded-md text-center my-4">
@@ -103,7 +89,7 @@ const FormativeAssessment = ({
                 </SelectContent>
               </Select>
             </div>
-             <div className="h-8 w-1 bg-[#dedede]"></div>
+            <div className="h-8 w-1 bg-[#dedede]"></div>
             {/* Minutes Select */}
             <div className="flex flex-col w-full">
               <Select

@@ -17,7 +17,7 @@ const ClassType = ({ setClassType, setYearLevel }) => {
           </SelectTrigger>
           <SelectContent className="bg-white border border-gray-300 shadow-sm">
             <SelectItem value="Lecture">Lecture</SelectItem>
-            <SelectItem value="Lab">Lab</SelectItem>
+            <SelectItem value="Lecture and Lab">Lecture and Laboratory</SelectItem>
           </SelectContent>
         </Select>
         <div className="h-8 w-1 bg-[#dedede]"></div>

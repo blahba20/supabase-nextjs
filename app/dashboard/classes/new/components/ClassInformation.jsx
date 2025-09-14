@@ -29,6 +29,9 @@ const ClassInformation = ({
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Subject and Code
+          </label>
           <Input
             className="bg-[#f5f5f5] border border-gray-300"
             type="text"
@@ -49,6 +52,9 @@ const ClassInformation = ({
         </div>
         <Separator className="mt-5 mb-4" />
         <div className="flex items-center gap-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Room and Block
+          </label>
           <Input
             className="bg-[#f5f5f5] border border-gray-300"
             type="text"
@@ -62,10 +68,16 @@ const ClassInformation = ({
         </div>
         <Separator className="mt-5 mb-4" />
         <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Class Type and Year Level
+          </label>
           <ClassType setClassType={setClassType} setYearLevel={setYearLevel} />
         </div>
         <Separator className="mt-5 mb-4" />
         <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Class Time
+          </label>
           <ClassTime handleTimeZone={handleTimeZone} />
         </div>
         <Separator className="mt-5 mb-4" />

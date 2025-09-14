@@ -39,11 +39,11 @@ const CreateAssessment = ({ subjectId }) => {
   const [examType, setExamType] = useState("");
   const [questionType, setQuestionType] = useState("");
   const [assessmentType, setAssessmentType] = useState("");
+  const [semesterType, setSemesterType] = useState("");
   const [itemLength, setItemLength] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [minutes, setMinutes] = useState(0);
   const [hours, setHours] = useState(0);
-  const [semester, setSemester] = useState("");
   const [publishDate, setPublishDate] = useState(null);
   const [publishTime, setPublishTime] = useState(null);
 
@@ -66,9 +66,6 @@ const CreateAssessment = ({ subjectId }) => {
     setExamType(value);
   }, []);
 
-  const handleSemesterType = useCallback((value) => {
-    setSemester(value);
-  }, []);
 
   const handleQuestionType = useCallback((value) => {
     setQuestionType(value);
@@ -76,6 +73,10 @@ const CreateAssessment = ({ subjectId }) => {
 
   const handleAssessmentType = useCallback((value) => {
     setAssessmentType(value);
+  }, []);
+
+  const handleSemesterType = useCallback((value) => {
+    setSemesterType(value);
   }, []);
 
   const handleMinutes = useCallback((value) => {
@@ -181,7 +182,7 @@ const CreateAssessment = ({ subjectId }) => {
     // For full saves, require all fields
     if (!isDraft && (
       !title ||
-      !semester ||
+      !semesterType ||
       !examType ||
       !assessmentType ||
       hours < 0 ||
@@ -204,10 +205,10 @@ const CreateAssessment = ({ subjectId }) => {
           instructions: instruction,
           course_components: assessmentType,
           exam_type: examType,
+          semester_type: semesterType,
           duration_hours: hours,
           duration_minutes: minutes,
           question_type: questionType,
-          semester_type: semester,
           publish_date: publishDate,
           published_time: publishTime,
           total_points: totalPoints,
@@ -448,7 +449,7 @@ const CreateAssessment = ({ subjectId }) => {
               setExamType={handleExamType}
               setQuestionType={handleQuestionType}
               setAssessmentType={handleAssessmentType}
-              setSemester={handleSemesterType}
+              setSemesterType={handleSemesterType}
               minutes={minutes}
               setMinutes={handleMinutes}
               hours={hours}

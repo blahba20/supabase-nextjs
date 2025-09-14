@@ -17,6 +17,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import StarBorder from "@/Reactbits/StarBorder/StarBorder";
 
 // Type configuration
@@ -41,6 +55,9 @@ const typeMap = {
 const AssessmentPublished = ({ assessmentId }) => {
   const [assessmentInfo, setAssessmentInfo] = useState(undefined);
   const [questions, setQuestions] = useState([]);
+  const [unpublishing, setUnpublishing] = useState(false);
+  const [openUnpublishDialog, setOpenUnpublishDialog] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchAssessmentData = async () => {
@@ -93,6 +110,30 @@ const AssessmentPublished = ({ assessmentId }) => {
     if (assessmentId) fetchAssessmentData();
   }, [assessmentId]);
 
+  // Unpublish handler
+  const handleUnpublish = async () => {
+    setUnpublishing(true);
+    const { data, error } = await supabase
+      .from("assessment")
+      .update({
+        is_published: false,
+        is_draft: true,
+      })
+      .eq("id", assessmentId);
+
+    setUnpublishing(false);
+    setOpenUnpublishDialog(false);
+
+    if (error) {
+      toast.error("Unpublishing failed");
+      console.error(error);
+    } else {
+      toast.success("Assessment unpublished successfully");
+      // Force a hard refresh to show the editable view
+      window.location.reload();
+    }
+  };
+
   // Show only "Unavailable" card if not found or unpublished
   if (assessmentInfo === null) {
     return (
@@ -116,9 +157,48 @@ const AssessmentPublished = ({ assessmentId }) => {
 
   return (
     <section>
-      <h2 className="text-[1.8rem] font-semibold tracking-tighter mb-4">
-        Assessment Preview
-      </h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-[1.8rem] font-semibold tracking-tighter">
+          Assessment Preview
+        </h2>
+        
+        <AlertDialog
+          open={openUnpublishDialog}
+          onOpenChange={setOpenUnpublishDialog}
+        >
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="outline"
+              className="border-orange-300 text-orange-700 hover:bg-orange-50"
+            >
+              Unpublish Assessment
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="border-none shadow-sm w-full transition duration-300 px-8 py-6">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-xl text-orange-600">
+                Unpublish this assessment?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                This will make the assessment unavailable to students and return it to draft mode. 
+                You can edit it and republish it later.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex items-center">
+              <AlertDialogCancel onClick={() => setOpenUnpublishDialog(false)}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-orange-600 hover:bg-orange-700"
+                onClick={handleUnpublish}
+                disabled={unpublishing}
+              >
+                {unpublishing ? "Unpublishing..." : "Yes, Unpublish It"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
 
       <div className="space-y-4">
         {/* Header */}

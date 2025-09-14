@@ -235,8 +235,18 @@ const ClassOverview = () => {
                           {item.subject}
                         </h2>
                         <p className="text-sm mt-1.5">
-                          {item.classDay} • {item.startClass} - {item.endClass}{" "}
-                          • {item.block}
+                          {(() => {
+                            try {
+                              const days = JSON.parse(item.classDay); // convert string → array
+                              return Array.isArray(days)
+                                ? days.join("/ ")
+                                : item.classDay;
+                            } catch {
+                              return item.classDay; // fallback if not JSON
+                            }
+                          })()}
+                          {" "}
+                          • {item.startClass} - {item.endClass} • {item.block}
                         </p>
                       </div>
                       <div className="absolute bottom-2 right-4 text-sm">
