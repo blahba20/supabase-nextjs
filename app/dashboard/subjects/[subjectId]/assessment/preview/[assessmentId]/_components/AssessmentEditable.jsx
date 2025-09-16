@@ -19,6 +19,8 @@ import toast from "react-hot-toast";
 import AssessmentDetailsForm from "./AssessmentDetailsForm";
 import QuestionManager from "./QuestionManager";
 import QuestionSaver from "./QuestionSaver";
+import dynamic from "next/dynamic";
+const AssessmentAnalytics = dynamic(() => import("../../../_components/AssessmentAnalytics"));
 
 const QUESTION_TYPES = {
   MULTIPLE_CHOICE: "Multiple Choice",
@@ -35,6 +37,7 @@ const AssessmentEditable = ({ assessmentId }) => {
   const [deleting, setDeleting] = useState(false);
   const [openPublishDialog, setOpenPublishDialog] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState("edit");
   const router = useRouter();
 
   // Calculate total points whenever questions change
@@ -421,7 +424,15 @@ const AssessmentEditable = ({ assessmentId }) => {
     setDeleting(true);
 
     try {
-      // First delete all question options
+      // First delete all assessment submissions if any exist
+      const { error: submissionsError } = await supabase
+        .from("assessment_submission")
+        .delete()
+        .eq("assessmentId", assessmentId);
+
+      if (submissionsError) throw submissionsError;
+
+      // Get all questions for this assessment
       const { data: questions, error: questionsError } = await supabase
         .from("questions")
         .select("id")
@@ -457,10 +468,10 @@ const AssessmentEditable = ({ assessmentId }) => {
 
       toast.success("Assessment deleted successfully");
 
-      // Navigate back to the subject page
+      // Navigate back to the assessment page
       const pathParts = window.location.pathname.split("/");
       const subjectId = pathParts[pathParts.indexOf("subjects") + 1];
-      router.push(`/dashboard/subjects/${subjectId}`);
+      router.push(`/dashboard/subjects/${subjectId}/assessment`);
     } catch (error) {
       toast.error("Failed to delete assessment");
       console.error(error);
@@ -476,9 +487,33 @@ const AssessmentEditable = ({ assessmentId }) => {
   return (
     <div className="space-y-6 p-6 max-w-4xl mx-auto bg-white rounded-lg shadow-sm border border-gray-200">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold tracking-tight text-[#27568b]">
-          Draft Assessment Preview
-        </h2>
+        <div className="flex items-center gap-4">
+          <h2 className="text-2xl font-bold tracking-tight text-[#27568b]">
+            Draft Assessment Preview
+          </h2>
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => setActiveTab("edit")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                activeTab === "edit"
+                  ? "bg-white text-[#27568b] shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              Edit
+            </button>
+            <button
+              onClick={() => setActiveTab("analytics")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                activeTab === "analytics"
+                  ? "bg-white text-[#27568b] shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              Analytics
+            </button>
+          </div>
+        </div>
         <div className="flex gap-2">
           <Button
             onClick={handleUpdate}
@@ -567,7 +602,10 @@ const AssessmentEditable = ({ assessmentId }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Tab Content */}
+      {activeTab === "edit" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <label className="block font-medium mb-2 text-gray-700">Title</label>
           <Input
@@ -598,16 +636,25 @@ const AssessmentEditable = ({ assessmentId }) => {
         setAssessment={setAssessment}
       />
 
-      <QuestionManager
-        questions={questions}
-        setQuestions={setQuestions}
-        assessmentId={assessmentId}
-        onQuestionChange={handleQuestionChange}
-        onOptionChange={handleOptionChange}
-        onAddOption={handleAddOption}
-        onRemoveOption={handleRemoveOption}
-        onRemoveQuestion={handleRemoveQuestion}
-      />
+          <QuestionManager
+            questions={questions}
+            setQuestions={setQuestions}
+            assessmentId={assessmentId}
+            onQuestionChange={handleQuestionChange}
+            onOptionChange={handleOptionChange}
+            onAddOption={handleAddOption}
+            onRemoveOption={handleRemoveOption}
+            onRemoveQuestion={handleRemoveQuestion}
+          />
+        </div>
+      )}
+
+      {/* Analytics Tab */}
+      {activeTab === "analytics" && (
+        <div className="mt-6">
+          <AssessmentAnalytics assessmentId={assessmentId} />
+        </div>
+      )}
     </div>
   );
 };

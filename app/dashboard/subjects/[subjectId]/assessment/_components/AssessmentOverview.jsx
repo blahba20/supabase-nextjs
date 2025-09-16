@@ -161,6 +161,16 @@ const AssessmentOverview = ({ subjectId }) => {
                         >
                           {item.semester_type ? `${item.semester_type} - ${item.exam_type}` : item.exam_type}
                         </StarBorder>
+                        {item.is_published && (
+                          <StarBorder
+                            as="button"
+                            className="custom-class"
+                            color="white"
+                            speed="3s"
+                          >
+                            Published
+                          </StarBorder>
+                        )}
                       </CardTitle>
                       <CardAction className="rounded-full outline-[3px] outline-white -outline-offset-[3px]">
                         <Image

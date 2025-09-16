@@ -227,7 +227,7 @@ const SubjectDetails = ({ params }) => {
     <section>
       <div>
         <h2 className="text-[1.8rem] font-semibold tracking-tighter mb-4">
-          Subject Insights
+          Class Insights
         </h2>
         {classInfo.map((item, i) => (
           <Card

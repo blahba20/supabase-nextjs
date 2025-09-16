@@ -146,7 +146,7 @@ const ClassOverview = () => {
 
   return (
     <section className="max-w-[1180px] mx-auto p-4">
-      <h2 className="text-[1.8rem] font-semibold mb-4">Dashboard</h2>
+      <h2 className="text-[1.8rem] font-semibold mb-4">Your Classes</h2>
       <div className="flex flex-col gap-4">
         <div className="grid auto-rows-min gap-4 md:grid-cols-2">
           {/* 🔹 Create Class Card */}

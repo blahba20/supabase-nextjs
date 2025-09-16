@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import StarBorder from "@/Reactbits/StarBorder/StarBorder";
+const AssessmentAnalytics = dynamic(() => import("../../../_components/AssessmentAnalytics"));
 
 // Type configuration
 const typeMap = {
@@ -56,7 +57,10 @@ const AssessmentPublished = ({ assessmentId }) => {
   const [assessmentInfo, setAssessmentInfo] = useState(undefined);
   const [questions, setQuestions] = useState([]);
   const [unpublishing, setUnpublishing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [openUnpublishDialog, setOpenUnpublishDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState("preview");
   const router = useRouter();
 
   useEffect(() => {
@@ -134,6 +138,68 @@ const AssessmentPublished = ({ assessmentId }) => {
     }
   };
 
+  // Delete handler
+  const handleDelete = async () => {
+    setDeleting(true);
+
+    try {
+      // First delete all assessment submissions if any exist
+      const { error: submissionsError } = await supabase
+        .from("assessment_submission")
+        .delete()
+        .eq("assessmentId", assessmentId);
+
+      if (submissionsError) throw submissionsError;
+
+      // Get all questions for this assessment
+      const { data: questions, error: questionsError } = await supabase
+        .from("questions")
+        .select("id")
+        .eq("assessmentId", assessmentId);
+
+      if (questionsError) throw questionsError;
+
+      // Delete options for each question
+      for (const question of questions || []) {
+        const { error: optionsError } = await supabase
+          .from("question_option")
+          .delete()
+          .eq("question_id", question.id.toString());
+
+        if (optionsError) throw optionsError;
+      }
+
+      // Delete all questions
+      const { error: deleteQuestionsError } = await supabase
+        .from("questions")
+        .delete()
+        .eq("assessmentId", assessmentId);
+
+      if (deleteQuestionsError) throw deleteQuestionsError;
+
+      // Finally delete the assessment
+      const { error: deleteAssessmentError } = await supabase
+        .from("assessment")
+        .delete()
+        .eq("id", assessmentId);
+
+      if (deleteAssessmentError) throw deleteAssessmentError;
+
+      toast.success("Assessment deleted successfully");
+
+      // Navigate back to the assessment page
+      const pathParts = window.location.pathname.split("/");
+      const subjectId = pathParts[pathParts.indexOf("subjects") + 1];
+      router.push(`/dashboard/subjects/${subjectId}/assessment`);
+    } catch (error) {
+      toast.error("Failed to delete assessment");
+      console.error(error);
+    } finally {
+      setDeleting(false);
+      setOpenDeleteDialog(false);
+    }
+  };
+
   // Show only "Unavailable" card if not found or unpublished
   if (assessmentInfo === null) {
     return (
@@ -158,51 +224,117 @@ const AssessmentPublished = ({ assessmentId }) => {
   return (
     <section>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-[1.8rem] font-semibold tracking-tighter">
-          Assessment Preview
-        </h2>
-        
-        <AlertDialog
-          open={openUnpublishDialog}
-          onOpenChange={setOpenUnpublishDialog}
-        >
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="outline"
-              className="border-orange-300 text-orange-700 hover:bg-orange-50"
+        <div className="flex items-center gap-4">
+          <h2 className="text-[1.8rem] font-semibold tracking-tighter">
+            Assessment Preview
+          </h2>
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => setActiveTab("preview")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                activeTab === "preview"
+                  ? "bg-white text-[#27568b] shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
             >
-              Unpublish Assessment
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent className="border-none shadow-sm w-full transition duration-300 px-8 py-6">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="text-xl text-orange-600">
-                Unpublish this assessment?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                This will make the assessment unavailable to students and return it to draft mode. 
-                You can edit it and republish it later.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="flex items-center">
-              <AlertDialogCancel onClick={() => setOpenUnpublishDialog(false)}>
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-orange-600 hover:bg-orange-700"
-                onClick={handleUnpublish}
-                disabled={unpublishing}
+              Preview
+            </button>
+            <button
+              onClick={() => setActiveTab("analytics")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                activeTab === "analytics"
+                  ? "bg-white text-[#27568b] shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              Analytics
+            </button>
+          </div>
+        </div>
+        
+        <div className="flex gap-2">
+          <AlertDialog
+            open={openUnpublishDialog}
+            onOpenChange={setOpenUnpublishDialog}
+          >
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-orange-300 text-orange-700 hover:bg-orange-50"
               >
-                {unpublishing ? "Unpublishing..." : "Yes, Unpublish It"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+                Unpublish Assessment
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="border-none shadow-sm w-full transition duration-300 px-8 py-6">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-xl text-orange-600">
+                  Unpublish this assessment?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will make the assessment unavailable to students and return it to draft mode. 
+                  You can edit it and republish it later.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="flex items-center">
+                <AlertDialogCancel onClick={() => setOpenUnpublishDialog(false)}>
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-orange-600 hover:bg-orange-700"
+                  onClick={handleUnpublish}
+                  disabled={unpublishing}
+                >
+                  {unpublishing ? "Unpublishing..." : "Yes, Unpublish It"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog
+            open={openDeleteDialog}
+            onOpenChange={setOpenDeleteDialog}
+          >
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="destructive"
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Delete Assessment
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="border-none shadow-sm w-full transition duration-300 px-8 py-6">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-xl text-red-600">
+                  Delete this assessment?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the
+                  assessment, all its questions, options, and any student submissions from the
+                  database.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="flex items-center">
+                <AlertDialogCancel onClick={() => setOpenDeleteDialog(false)}>
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-red-600 hover:bg-red-700"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  {deleting ? "Deleting..." : "Yes, Delete It"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
 
-      <div className="space-y-4">
-        {/* Header */}
-        {assessmentInfo && (
+      {/* Tab Content */}
+      {activeTab === "preview" && (
+        <div className="space-y-4">
+          {/* Header */}
+          {assessmentInfo && (
           <Card className="bg-[#27568b] shadow-md relative overflow-hidden">
             <div className="absolute w-full bg-zinc-800/60 top-0 h-14 blur-2xl"></div>
             <div className="absolute w-full bg-zinc-800/60 bottom-0 h-10 blur-2xl"></div>
@@ -346,7 +478,15 @@ const AssessmentPublished = ({ assessmentId }) => {
             );
           })}
         </div>
-      </div>
+        </div>
+      )}
+
+      {/* Analytics Tab */}
+      {activeTab === "analytics" && (
+        <div className="mt-6">
+          <AssessmentAnalytics assessmentId={assessmentId} />
+        </div>
+      )}
     </section>
   );
 };
